@@ -19,8 +19,8 @@ variable "name" {
 }
 
 module "network" {
-  source   = "./modules/network"
-  name     = var.name
+  source = "./modules/network"
+  name = var.name
   vpc_cidr = "10.0.0.0/16"
 }
 
