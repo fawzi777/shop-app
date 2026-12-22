@@ -1,0 +1,64 @@
+# Session 14, Lab 38: the gateway, the old app, a new service and the database.
+# proxy (gateway) -> web (monolith) and reviews (new service) -> db / reviewsdata
+services:
+  proxy:
+    image: nginx:1.27-alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./proxy:/etc/nginx/conf.d:ro
+    depends_on:
+      - web
+      - reviews
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      args:
+        APP_VERSION: "3.0"
+    image: shop-web:3.0
+    expose:
+      - "8000"
+    environment:
+      STORE_NAME: ${STORE_NAME}
+      DB_HOST: db
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      REVIEWS_URL: http://reviews:8001
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  reviews:
+    build: ./reviews
+    image: shop-reviews:1.0
+    expose:
+      - "8001"
+    volumes:
+      - reviewsdata:/data
+    restart: unless-stopped
+
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - dbdata:/var/lib/mysql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    restart: unless-stopped
+
+volumes:
+  dbdata:
+  reviewsdata:

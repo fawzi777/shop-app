@@ -1,0 +1,5 @@
+reviews/
+proxy/
+backups/
+*.sql
+watch.sh
