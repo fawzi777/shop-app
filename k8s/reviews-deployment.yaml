@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reviews
+  namespace: shop
+  labels:
+    app: reviews
+    part-of: shop-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: reviews
+  template:
+    metadata:
+      labels:
+        app: reviews
+        part-of: shop-app
+    spec:
+      containers:
+        - name: reviews
+          image: nmsz/shop-reviews:1.0
+          ports:
+            - containerPort: 8001
