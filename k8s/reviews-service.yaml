@@ -1,0 +1,16 @@
+# Lab 44: a stable name and address for the reviews Pods.
+apiVersion: v1
+kind: Service
+metadata:
+  name: reviews
+  namespace: shop
+  labels:
+    app: reviews
+    part-of: shop-app
+spec:
+  type: ClusterIP
+  selector:
+    app: reviews
+  ports:
+    - port: 8001
+      targetPort: 8001
