@@ -1,9 +1,9 @@
-# Lab 45: our settings for the Traefik Helm chart. Everything else keeps the chart's defaults.
+# Lab 45/47: settings for the Traefik Helm chart.
 service:
   spec:
     type: NodePort
-  ports:
-    web:
-      nodePort: 30080
-    websecure:
-      nodePort: 30443
+ports:
+  web:
+    nodePort: 30080
+  websecure:
+    nodePort: 30443

@@ -1,3 +1,4 @@
+# Lab 48: the reviews service, with its SQLite file on a volume.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -8,6 +9,8 @@ metadata:
     part-of: shop-app
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: reviews
@@ -17,8 +20,17 @@ spec:
         app: reviews
         part-of: shop-app
     spec:
+      securityContext:
+        fsGroup: 10001
       containers:
         - name: reviews
           image: nmsz/shop-reviews:1.0
           ports:
             - containerPort: 8001
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: reviews-data
